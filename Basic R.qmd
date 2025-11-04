@@ -1,0 +1,156 @@
+---
+title: "R语言基础"
+format: html
+editor: visual
+execute: #控制代码块
+   eval: false #不运行代码
+editor_output_type: console #直接运行会输出到console, 另一个是inline
+---
+
+# Rstudio环境配置
+
+## Renew the R
+
+Run the code below step by step:
+
+```{r}
+install.packages("installr")
+library(installr)
+updateR()
+```
+
+## Update the R packages
+
+```{r}
+old.packages()#check whether there are some R needed to update
+update.packages(ask = F)# update all packages
+news(package = "limma")# check the update notes of packages
+```
+
+## Delete loaded packages
+
+```{r}
+detach("package:dplyr", unload = TRUE)
+# or we can use the function p_unload of pacman
+pacman::p_unload("dplyr")
+```
+
+## Change the current working directory in R
+
+```{r}
+setwd("")
+getwd()# get the working directory
+```
+
+## Checking the environment and deleting it.
+
+```{r}
+rm(mydata)
+rm(list = ls())# deleting all current object of environment
+cat("\014")#清空所有输出结果
+sessionInfo()#收集有关当前R项目的信息
+```
+
+## Improving the R running memory
+
+Run it in R:
+
+```{r}
+usethis::edit_r_environ()
+
+```
+
+运行后会在RStudio中以新标签页的方式打开一个.Renviron文件。在其中输入：
+
+``` markdown
+R_MAX_VSIZE=50Gb
+```
+
+# Data reading
+
+## Data reading based on R basic package
+
+### Reading .csv document
+
+`read.csv` or `read.table` is right
+
+```{r}
+data = read.csv(
+  file = ".csv",
+  header = T,
+  sep = ",",
+  stringsAsFactors = F
+)
+```
+
+-   `header`: determine if the first column is the column name.
+
+-   `sep`: 文件每行上的值由此字符分隔
+
+-   `stringasfactors`: 将字符型向量转化为因子
+
+### Reading .txt document
+
+```{r}
+data = read.table(
+  ".txt",
+  header = F,
+  sep = "\t"
+)
+
+```
+
+## Reading data based on `reader` package
+
+> 参考：[***R for Data Science**-Data import*](https://r4ds.hadley.nz/data-import)
+
+Firstly, we should load the `tidyverse`
+
+```{r}
+library(tidyverse)
+```
+
+### Reading .csv document
+
+![](images/clipboard-1024716434.png)
+
+For .csv document, we can read using `read_csv()` :
+
+```{r}
+student = read_csv("data/student.csv")
+```
+
+And we can also use URL to read:
+
+```{r}
+student = read_csv("https://pos.it//r4ds-students-csv")
+```
+
+When we run `read_csv()`, it will print a list of messages, showing the number of columns, the number of rows, the **delimiter**, and the column types.
+
+`int` represents 整数型数据, `dbl` represents 数值型, `chr` represents 字符型数据, `dttm` represents 时间型数据. And we can utilize `spec()` to retrieve all types messages.
+
+```{r}
+student
+print(student, width = Inf) #show all data 
+glimpse(student) #show all data 
+```
+
+Another question is that 'Student ID' and 'Full Name' column name are **enclosed** in single **quotes**, which is not satisfying with regulation of R language. And it shows that `tibble` do not change the character of original column name. If we utilize the `read.csv`, the `space` will be replace by `.`
+
+Therefore, we change the `space` to `_` for satisfying such regulation.
+
+```{r}
+rename(
+  student,
+  student_id = `Student ID`,
+  full_name = `Full Name`
+)
+```
+
+`rename` require that new variable is on the left of `=`, old variable is on the right of `=`. Nother way is to use the `clean_names` function in the `janitor` package to standardize the ***non - compliant*** column names **in one go**.
+
+```{r}
+install.packages('janitor')
+janitor::clean_names(student)
+```
